@@ -1,0 +1,1382 @@
+{
+ "Resources": {
+  "ResultsTable100420251255221D6619": {
+   "Type": "AWS::DynamoDB::Table",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "documentId",
+      "AttributeType": "S"
+     }
+    ],
+    "KeySchema": [
+     {
+      "AttributeName": "documentId",
+      "KeyType": "HASH"
+     }
+    ],
+    "ProvisionedThroughput": {
+     "ReadCapacityUnits": 5,
+     "WriteCapacityUnits": 5
+    },
+    "StreamSpecification": {
+     "StreamViewType": "NEW_AND_OLD_IMAGES"
+    },
+    "TableName": "idp-results-100420251255"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/ResultsTable100420251255/Resource"
+   }
+  },
+  "DocumentBucket100420251255DCBDCC70": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketName": "idp-documents-100420251255-438431148052",
+    "CorsConfiguration": {
+     "CorsRules": [
+      {
+       "AllowedHeaders": [
+        "*"
+       ],
+       "AllowedMethods": [
+        "GET",
+        "POST",
+        "PUT"
+       ],
+       "AllowedOrigins": [
+        "*"
+       ]
+      }
+     ]
+    },
+    "Tags": [
+     {
+      "Key": "aws-cdk:auto-delete-objects",
+      "Value": "true"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/DocumentBucket100420251255/Resource"
+   }
+  },
+  "DocumentBucket100420251255PolicyC835867B": {
+   "Type": "AWS::S3::BucketPolicy",
+   "Properties": {
+    "Bucket": {
+     "Ref": "DocumentBucket100420251255DCBDCC70"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:DeleteObject*",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:PutBucketPolicy"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "DocumentBucket100420251255DCBDCC70",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "DocumentBucket100420251255DCBDCC70",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/DocumentBucket100420251255/Policy/Resource"
+   }
+  },
+  "DocumentBucket100420251255AutoDeleteObjectsCustomResource803D0789": {
+   "Type": "Custom::S3AutoDeleteObjects",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F",
+      "Arn"
+     ]
+    },
+    "BucketName": {
+     "Ref": "DocumentBucket100420251255DCBDCC70"
+    }
+   },
+   "DependsOn": [
+    "DocumentBucket100420251255PolicyC835867B"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/DocumentBucket100420251255/AutoDeleteObjectsCustomResource/Default"
+   }
+  },
+  "DocumentBucket100420251255NotificationsA8B31CD8": {
+   "Type": "Custom::S3BucketNotifications",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "BucketNotificationsHandler050a0587b7544547bf325f094a3db8347ECC3691",
+      "Arn"
+     ]
+    },
+    "BucketName": {
+     "Ref": "DocumentBucket100420251255DCBDCC70"
+    },
+    "NotificationConfiguration": {
+     "LambdaFunctionConfigurations": [
+      {
+       "Events": [
+        "s3:ObjectCreated:*"
+       ],
+       "Filter": {
+        "Key": {
+         "FilterRules": [
+          {
+           "Name": "prefix",
+           "Value": "documents/"
+          }
+         ]
+        }
+       },
+       "LambdaFunctionArn": {
+        "Fn::GetAtt": [
+         "OcrProcessor10042025125546F1CD82",
+         "Arn"
+        ]
+       }
+      }
+     ]
+    },
+    "Managed": true,
+    "SkipDestinationValidation": false
+   },
+   "DependsOn": [
+    "DocumentBucket100420251255AllowBucketNotificationsToIdpApplication100420251255StackOcrProcessor100420251255FB3491571473AE99",
+    "DocumentBucket100420251255PolicyC835867B"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/DocumentBucket100420251255/Notifications/Resource"
+   }
+  },
+  "DocumentBucket100420251255AllowBucketNotificationsToIdpApplication100420251255StackOcrProcessor100420251255FB3491571473AE99": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "OcrProcessor10042025125546F1CD82",
+      "Arn"
+     ]
+    },
+    "Principal": "s3.amazonaws.com",
+    "SourceAccount": "438431148052",
+    "SourceArn": {
+     "Fn::GetAtt": [
+      "DocumentBucket100420251255DCBDCC70",
+      "Arn"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/DocumentBucket100420251255/AllowBucketNotificationsToIdpApplication100420251255StackOcrProcessor100420251255FB349157"
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role"
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-438431148052-us-east-1",
+     "S3Key": "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6.zip"
+    },
+    "Timeout": 900,
+    "MemorySize": 128,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Description": {
+     "Fn::Join": [
+      "",
+      [
+       "Lambda function for auto-deleting objects in ",
+       {
+        "Ref": "DocumentBucket100420251255DCBDCC70"
+       },
+       " S3 bucket."
+      ]
+     ]
+    }
+   },
+   "DependsOn": [
+    "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler",
+    "aws:asset:path": "asset.faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6",
+    "aws:asset:property": "Code"
+   }
+  },
+  "LambdaRole100420251255ED2352E6": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyDocument": {
+       "Statement": [
+        {
+         "Action": [
+          "bedrock:InvokeModel",
+          "bedrock:InvokeModelWithResponseStream"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "arn:aws:bedrock:*:*:inference-profile/global.anthropic.claude-sonnet-4-20250514-v1:0",
+          "arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-4-20250514-v1:0"
+         ]
+        }
+       ],
+       "Version": "2012-10-17"
+      },
+      "PolicyName": "BedrockAccess"
+     },
+     {
+      "PolicyDocument": {
+       "Statement": [
+        {
+         "Action": [
+          "textract:AnalyzeDocument",
+          "textract:DetectDocumentText"
+         ],
+         "Effect": "Allow",
+         "Resource": "*"
+        }
+       ],
+       "Version": "2012-10-17"
+      },
+      "PolicyName": "TextractAccess"
+     },
+     {
+      "PolicyDocument": {
+       "Statement": [
+        {
+         "Action": [
+          "s3:GetObject",
+          "s3:PutObject"
+         ],
+         "Effect": "Allow",
+         "Resource": {
+          "Fn::Join": [
+           "",
+           [
+            {
+             "Fn::GetAtt": [
+              "DocumentBucket100420251255DCBDCC70",
+              "Arn"
+             ]
+            },
+            "/*"
+           ]
+          ]
+         }
+        }
+       ],
+       "Version": "2012-10-17"
+      },
+      "PolicyName": "S3Access"
+     },
+     {
+      "PolicyDocument": {
+       "Statement": [
+        {
+         "Action": [
+          "dynamodb:DescribeStream",
+          "dynamodb:GetItem",
+          "dynamodb:GetRecords",
+          "dynamodb:GetShardIterator",
+          "dynamodb:ListStreams",
+          "dynamodb:PutItem",
+          "dynamodb:Query",
+          "dynamodb:Scan",
+          "dynamodb:UpdateItem"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          {
+           "Fn::GetAtt": [
+            "ResultsTable100420251255221D6619",
+            "Arn"
+           ]
+          },
+          {
+           "Fn::Join": [
+            "",
+            [
+             {
+              "Fn::GetAtt": [
+               "ResultsTable100420251255221D6619",
+               "Arn"
+              ]
+             },
+             "/stream/*"
+            ]
+           ]
+          }
+         ]
+        }
+       ],
+       "Version": "2012-10-17"
+      },
+      "PolicyName": "DynamoDBAccess"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/LambdaRole100420251255/Resource"
+   }
+  },
+  "UploadHandler100420251255638F956C": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "ZipFile": "\n        const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');\n        const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');\n        const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');\n        const { DynamoDBDocumentClient, PutCommand } = require('@aws-sdk/lib-dynamodb');\n        const { randomUUID } = require('crypto');\n\n        const s3Client = new S3Client({ region: process.env.AWS_REGION });\n        const dynamoClient = new DynamoDBClient({ region: process.env.AWS_REGION });\n        const docClient = DynamoDBDocumentClient.from(dynamoClient);\n\n        exports.handler = async (event) => {\n          const headers = {\n            'Access-Control-Allow-Origin': '*',\n            'Access-Control-Allow-Headers': 'Content-Type',\n            'Access-Control-Allow-Methods': 'OPTIONS,POST,GET'\n          };\n\n          if (event.httpMethod === 'OPTIONS') {\n            return { statusCode: 200, headers };\n          }\n\n          try {\n            const body = JSON.parse(event.body);\n            const { fileName, fileType } = body;\n            \n            const documentId = randomUUID();\n            const s3Key = `documents/${documentId}/${fileName}`;\n            \n            // Generate pre-signed URL\n            const command = new PutObjectCommand({\n              Bucket: process.env.BUCKET_NAME,\n              Key: s3Key,\n              ContentType: fileType\n            });\n            \n            const uploadUrl = await getSignedUrl(s3Client, command, { expiresIn: 300 });\n            \n            // Initialize document record\n            await docClient.send(new PutCommand({\n              TableName: process.env.TABLE_NAME,\n              Item: {\n                documentId,\n                fileName,\n                s3Key,\n                uploadTimestamp: Date.now(),\n                processingStatus: 'UPLOADED'\n              }\n            }));\n            \n            return {\n              statusCode: 200,\n              headers,\n              body: JSON.stringify({ uploadUrl, documentId })\n            };\n          } catch (error) {\n            console.error('Error:', error);\n            return {\n              statusCode: 500,\n              headers,\n              body: JSON.stringify({ error: error.message })\n            };\n          }\n        };\n      "
+    },
+    "Environment": {
+     "Variables": {
+      "BUCKET_NAME": {
+       "Ref": "DocumentBucket100420251255DCBDCC70"
+      },
+      "TABLE_NAME": {
+       "Ref": "ResultsTable100420251255221D6619"
+      }
+     }
+    },
+    "FunctionName": "idp-upload-handler-100420251255",
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "LambdaRole100420251255ED2352E6",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x"
+   },
+   "DependsOn": [
+    "LambdaRole100420251255ED2352E6"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/UploadHandler100420251255/Resource"
+   }
+  },
+  "UploadHandler100420251255LogGroup5896F798": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "UploadHandler100420251255638F956C"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/UploadHandler100420251255/LogGroup/Resource"
+   }
+  },
+  "OcrProcessor10042025125546F1CD82": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "ZipFile": "\n        const { TextractClient, AnalyzeDocumentCommand } = require('@aws-sdk/client-textract');\n        const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');\n        const { DynamoDBDocumentClient, UpdateCommand } = require('@aws-sdk/lib-dynamodb');\n\n        const textractClient = new TextractClient({ region: process.env.AWS_REGION });\n        const dynamoClient = new DynamoDBClient({ region: process.env.AWS_REGION });\n        const docClient = DynamoDBDocumentClient.from(dynamoClient);\n\n        exports.handler = async (event) => {\n          for (const record of event.Records) {\n            if (record.eventName.startsWith('ObjectCreated')) {\n              const bucketName = record.s3.bucket.name;\n              const objectKey = decodeURIComponent(record.s3.object.key.replace(/\\+/g, ' '));\n              \n              try {\n                // Extract document ID from S3 key\n                const documentId = objectKey.split('/')[1];\n                \n                // Perform OCR using Textract\n                const command = new AnalyzeDocumentCommand({\n                  Document: {\n                    S3Object: {\n                      Bucket: bucketName,\n                      Name: objectKey\n                    }\n                  },\n                  FeatureTypes: ['FORMS', 'TABLES']\n                });\n                \n                const textractResult = await textractClient.send(command);\n                \n                // Process OCR results into key-value pairs\n                const keyValuePairs = {};\n                const extractedText = textractResult.Blocks\n                  .filter(block => block.BlockType === 'LINE')\n                  .map(block => block.Text)\n                  .join('\\n');\n                \n                // Extract key-value pairs from FORM blocks\n                const keyBlocks = textractResult.Blocks.filter(block => block.BlockType === 'KEY_VALUE_SET' && block.EntityTypes?.includes('KEY'));\n                const valueBlocks = textractResult.Blocks.filter(block => block.BlockType === 'KEY_VALUE_SET' && block.EntityTypes?.includes('VALUE'));\n                \n                keyBlocks.forEach(keyBlock => {\n                  const keyText = getTextFromBlock(keyBlock, textractResult.Blocks);\n                  const valueRelationship = keyBlock.Relationships?.find(rel => rel.Type === 'VALUE');\n                  if (valueRelationship) {\n                    const valueBlock = valueBlocks.find(vb => vb.Id === valueRelationship.Ids[0]);\n                    if (valueBlock) {\n                      const valueText = getTextFromBlock(valueBlock, textractResult.Blocks);\n                      keyValuePairs[keyText] = valueText;\n                    }\n                  }\n                });\n                \n                // Update DynamoDB with OCR results\n                await docClient.send(new UpdateCommand({\n                  TableName: process.env.TABLE_NAME,\n                  Key: { documentId },\n                  UpdateExpression: 'SET ocrResults = :ocr, processingStatus = :status',\n                  ExpressionAttributeValues: {\n                    ':ocr': {\n                      extractedText,\n                      keyValuePairs\n                    },\n                    ':status': 'OCR_COMPLETE'\n                  }\n                }));\n                \n              } catch (error) {\n                console.error('OCR processing error:', error);\n                await docClient.send(new UpdateCommand({\n                  TableName: process.env.TABLE_NAME,\n                  Key: { documentId: objectKey.split('/')[1] },\n                  UpdateExpression: 'SET processingStatus = :status, errors = list_append(if_not_exists(errors, :empty_list), :error)',\n                  ExpressionAttributeValues: {\n                    ':status': 'ERROR',\n                    ':error': [error.message],\n                    ':empty_list': []\n                  }\n                }));\n              }\n            }\n          }\n        };\n        \n        function getTextFromBlock(block, allBlocks) {\n          if (block.Relationships) {\n            const childRelationship = block.Relationships.find(rel => rel.Type === 'CHILD');\n            if (childRelationship) {\n              return childRelationship.Ids\n                .map(id => allBlocks.find(b => b.Id === id))\n                .filter(b => b && b.BlockType === 'WORD')\n                .map(b => b.Text)\n                .join(' ');\n            }\n          }\n          return block.Text || '';\n        }\n      "
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "ResultsTable100420251255221D6619"
+      }
+     }
+    },
+    "FunctionName": "idp-ocr-processor-100420251255",
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "LambdaRole100420251255ED2352E6",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 300
+   },
+   "DependsOn": [
+    "LambdaRole100420251255ED2352E6"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/OcrProcessor100420251255/Resource"
+   }
+  },
+  "OcrProcessor100420251255LogGroupCE26095F": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "OcrProcessor10042025125546F1CD82"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/OcrProcessor100420251255/LogGroup/Resource"
+   }
+  },
+  "ClassificationProcessor10042025125537240165": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "ZipFile": "\n        const { BedrockRuntimeClient, InvokeModelCommand } = require('@aws-sdk/client-bedrock-runtime');\n        const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');\n        const { DynamoDBDocumentClient, UpdateCommand } = require('@aws-sdk/lib-dynamodb');\n\n        const bedrockClient = new BedrockRuntimeClient({ region: process.env.AWS_REGION });\n        const dynamoClient = new DynamoDBClient({ region: process.env.AWS_REGION });\n        const docClient = DynamoDBDocumentClient.from(dynamoClient);\n\n        const CATEGORIES = ['Dietary Supplement', 'Stationery', 'Kitchen Supplies', 'Medicine', 'Driver License', 'Invoice', 'W2', 'Other'];\n\n        exports.handler = async (event) => {\n          for (const record of event.Records) {\n            if (record.eventName === 'INSERT' || record.eventName === 'MODIFY') {\n              const newImage = record.dynamodb.NewImage;\n              \n              if (newImage.processingStatus?.S === 'OCR_COMPLETE') {\n                const documentId = newImage.documentId.S;\n                const extractedText = newImage.ocrResults?.M?.extractedText?.S || '';\n                \n                try {\n                  const prompt = `Classify the following document text into one of these categories: ${CATEGORIES.join(', ')}.\n                  \n                  Document text:\n                  ${extractedText}\n                  \n                  Respond with only the category name from the list above.`;\n                  \n                  const command = new InvokeModelCommand({\n                    modelId: 'global.anthropic.claude-sonnet-4-20250514-v1:0',\n                    contentType: 'application/json',\n                    accept: 'application/json',\n                    body: JSON.stringify({\n                      anthropic_version: 'bedrock-2023-05-31',\n                      max_tokens: 100,\n                      messages: [{\n                        role: 'user',\n                        content: prompt\n                      }]\n                    })\n                  });\n                  \n                  const response = await bedrockClient.send(command);\n                  const responseBody = JSON.parse(new TextDecoder().decode(response.body));\n                  const classification = responseBody.content[0].text.trim();\n                  \n                  // Validate classification\n                  const validCategory = CATEGORIES.includes(classification) ? classification : 'Other';\n                  \n                  await docClient.send(new UpdateCommand({\n                    TableName: process.env.TABLE_NAME,\n                    Key: { documentId },\n                    UpdateExpression: 'SET classification = :classification, processingStatus = :status',\n                    ExpressionAttributeValues: {\n                      ':classification': {\n                        category: validCategory,\n                        confidence: 0.8\n                      },\n                      ':status': 'CLASSIFIED'\n                    }\n                  }));\n                  \n                } catch (error) {\n                  console.error('Classification error:', error);\n                  await docClient.send(new UpdateCommand({\n                    TableName: process.env.TABLE_NAME,\n                    Key: { documentId },\n                    UpdateExpression: 'SET classification = :classification, processingStatus = :status, errors = list_append(if_not_exists(errors, :empty_list), :error)',\n                    ExpressionAttributeValues: {\n                      ':classification': { category: 'Other', confidence: 0.0 },\n                      ':status': 'CLASSIFIED',\n                      ':error': [error.message],\n                      ':empty_list': []\n                    }\n                  }));\n                }\n              }\n            }\n          }\n        };\n      "
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "ResultsTable100420251255221D6619"
+      }
+     }
+    },
+    "FunctionName": "idp-classification-processor-100420251255",
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "LambdaRole100420251255ED2352E6",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 300
+   },
+   "DependsOn": [
+    "LambdaRole100420251255ED2352E6"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/ClassificationProcessor100420251255/Resource"
+   }
+  },
+  "ClassificationProcessor100420251255LogGroupC19E2808": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "ClassificationProcessor10042025125537240165"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/ClassificationProcessor100420251255/LogGroup/Resource"
+   }
+  },
+  "SummarizationProcessor100420251255325158BF": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "ZipFile": "\n        const { BedrockRuntimeClient, InvokeModelCommand } = require('@aws-sdk/client-bedrock-runtime');\n        const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');\n        const { DynamoDBDocumentClient, UpdateCommand } = require('@aws-sdk/lib-dynamodb');\n\n        const bedrockClient = new BedrockRuntimeClient({ region: process.env.AWS_REGION });\n        const dynamoClient = new DynamoDBClient({ region: process.env.AWS_REGION });\n        const docClient = DynamoDBDocumentClient.from(dynamoClient);\n\n        exports.handler = async (event) => {\n          for (const record of event.Records) {\n            if (record.eventName === 'INSERT' || record.eventName === 'MODIFY') {\n              const newImage = record.dynamodb.NewImage;\n              \n              if (newImage.processingStatus?.S === 'CLASSIFIED') {\n                const documentId = newImage.documentId.S;\n                const extractedText = newImage.ocrResults?.M?.extractedText?.S || '';\n                \n                try {\n                  const prompt = `Provide a concise summary of the following document text in 2-3 sentences:\n                  \n                  ${extractedText}`;\n                  \n                  const command = new InvokeModelCommand({\n                    modelId: 'global.anthropic.claude-sonnet-4-20250514-v1:0',\n                    contentType: 'application/json',\n                    accept: 'application/json',\n                    body: JSON.stringify({\n                      anthropic_version: 'bedrock-2023-05-31',\n                      max_tokens: 200,\n                      messages: [{\n                        role: 'user',\n                        content: prompt\n                      }]\n                    })\n                  });\n                  \n                  const response = await bedrockClient.send(command);\n                  const responseBody = JSON.parse(new TextDecoder().decode(response.body));\n                  const summary = responseBody.content[0].text.trim();\n                  \n                  await docClient.send(new UpdateCommand({\n                    TableName: process.env.TABLE_NAME,\n                    Key: { documentId },\n                    UpdateExpression: 'SET summary = :summary, processingStatus = :status',\n                    ExpressionAttributeValues: {\n                      ':summary': {\n                        content: summary,\n                        length: summary.length\n                      },\n                      ':status': 'SUMMARIZED'\n                    }\n                  }));\n                  \n                } catch (error) {\n                  console.error('Summarization error:', error);\n                  await docClient.send(new UpdateCommand({\n                    TableName: process.env.TABLE_NAME,\n                    Key: { documentId },\n                    UpdateExpression: 'SET processingStatus = :status, errors = list_append(if_not_exists(errors, :empty_list), :error)',\n                    ExpressionAttributeValues: {\n                      ':status': 'ERROR',\n                      ':error': [error.message],\n                      ':empty_list': []\n                    }\n                  }));\n                }\n              }\n            }\n          }\n        };\n      "
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "ResultsTable100420251255221D6619"
+      }
+     }
+    },
+    "FunctionName": "idp-summarization-processor-100420251255",
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "LambdaRole100420251255ED2352E6",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 300
+   },
+   "DependsOn": [
+    "LambdaRole100420251255ED2352E6"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/SummarizationProcessor100420251255/Resource"
+   }
+  },
+  "SummarizationProcessor100420251255LogGroup24FDC4F6": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "SummarizationProcessor100420251255325158BF"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/SummarizationProcessor100420251255/LogGroup/Resource"
+   }
+  },
+  "ResultsRetriever100420251255DD6C2BFF": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "ZipFile": "\n        const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');\n        const { DynamoDBDocumentClient, GetCommand } = require('@aws-sdk/lib-dynamodb');\n\n        const dynamoClient = new DynamoDBClient({ region: process.env.AWS_REGION });\n        const docClient = DynamoDBDocumentClient.from(dynamoClient);\n\n        exports.handler = async (event) => {\n          const headers = {\n            'Access-Control-Allow-Origin': '*',\n            'Access-Control-Allow-Headers': 'Content-Type',\n            'Access-Control-Allow-Methods': 'OPTIONS,POST,GET'\n          };\n\n          if (event.httpMethod === 'OPTIONS') {\n            return { statusCode: 200, headers };\n          }\n\n          try {\n            const documentId = event.pathParameters.documentId;\n            \n            const result = await docClient.send(new GetCommand({\n              TableName: process.env.TABLE_NAME,\n              Key: { documentId }\n            }));\n            \n            if (!result.Item) {\n              return {\n                statusCode: 404,\n                headers,\n                body: JSON.stringify({ error: 'Document not found' })\n              };\n            }\n            \n            return {\n              statusCode: 200,\n              headers,\n              body: JSON.stringify(result.Item)\n            };\n          } catch (error) {\n            console.error('Error:', error);\n            return {\n              statusCode: 500,\n              headers,\n              body: JSON.stringify({ error: error.message })\n            };\n          }\n        };\n      "
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "ResultsTable100420251255221D6619"
+      }
+     }
+    },
+    "FunctionName": "idp-results-retriever-100420251255",
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "LambdaRole100420251255ED2352E6",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x"
+   },
+   "DependsOn": [
+    "LambdaRole100420251255ED2352E6"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/ResultsRetriever100420251255/Resource"
+   }
+  },
+  "ResultsRetriever100420251255LogGroup3DFE95DB": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "ResultsRetriever100420251255DD6C2BFF"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/ResultsRetriever100420251255/LogGroup/Resource"
+   }
+  },
+  "BucketNotificationsHandler050a0587b7544547bf325f094a3db834RoleB6FB88EC": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/BucketNotificationsHandler050a0587b7544547bf325f094a3db834/Role/Resource"
+   }
+  },
+  "BucketNotificationsHandler050a0587b7544547bf325f094a3db834RoleDefaultPolicy2CF63D36": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "s3:PutBucketNotification",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "DocumentBucket100420251255DCBDCC70",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "BucketNotificationsHandler050a0587b7544547bf325f094a3db834RoleDefaultPolicy2CF63D36",
+    "Roles": [
+     {
+      "Ref": "BucketNotificationsHandler050a0587b7544547bf325f094a3db834RoleB6FB88EC"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/BucketNotificationsHandler050a0587b7544547bf325f094a3db834/Role/DefaultPolicy/Resource"
+   }
+  },
+  "BucketNotificationsHandler050a0587b7544547bf325f094a3db8347ECC3691": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Description": "AWS CloudFormation handler for \"Custom::S3BucketNotifications\" resources (@aws-cdk/aws-s3)",
+    "Code": {
+     "ZipFile": "import boto3  # type: ignore\nimport json\nimport logging\nimport urllib.request\n\ns3 = boto3.client(\"s3\")\n\nEVENTBRIDGE_CONFIGURATION = 'EventBridgeConfiguration'\nCONFIGURATION_TYPES = [\"TopicConfigurations\", \"QueueConfigurations\", \"LambdaFunctionConfigurations\"]\n\ndef handler(event: dict, context):\n  response_status = \"SUCCESS\"\n  error_message = \"\"\n  try:\n    props = event[\"ResourceProperties\"]\n    notification_configuration = props[\"NotificationConfiguration\"]\n    managed = props.get('Managed', 'true').lower() == 'true'\n    skipDestinationValidation = props.get('SkipDestinationValidation', 'false').lower() == 'true'\n    stack_id = event['StackId']\n    old = event.get(\"OldResourceProperties\", {}).get(\"NotificationConfiguration\", {})\n    if managed:\n      config = handle_managed(event[\"RequestType\"], notification_configuration)\n    else:\n      config = handle_unmanaged(props[\"BucketName\"], stack_id, event[\"RequestType\"], notification_configuration, old)\n    s3.put_bucket_notification_configuration(Bucket=props[\"BucketName\"], NotificationConfiguration=config, SkipDestinationValidation=skipDestinationValidation)\n  except Exception as e:\n    logging.exception(\"Failed to put bucket notification configuration\")\n    response_status = \"FAILED\"\n    error_message = f\"Error: {str(e)}. \"\n  finally:\n    submit_response(event, context, response_status, error_message)\n\ndef handle_managed(request_type, notification_configuration):\n  if request_type == 'Delete':\n    return {}\n  return notification_configuration\n\ndef handle_unmanaged(bucket, stack_id, request_type, notification_configuration, old):\n  def get_id(n):\n    n['Id'] = ''\n    sorted_notifications = sort_filter_rules(n)\n    strToHash=json.dumps(sorted_notifications, sort_keys=True).replace('\"Name\": \"prefix\"', '\"Name\": \"Prefix\"').replace('\"Name\": \"suffix\"', '\"Name\": \"Suffix\"')\n    return f\"{stack_id}-{hash(strToHash)}\"\n  def with_id(n):\n    n['Id'] = get_id(n)\n    return n\n\n  external_notifications = {}\n  existing_notifications = s3.get_bucket_notification_configuration(Bucket=bucket)\n  for t in CONFIGURATION_TYPES:\n    if request_type == 'Update':\n        old_incoming_ids = [get_id(n) for n in old.get(t, [])]\n        external_notifications[t] = [n for n in existing_notifications.get(t, []) if not get_id(n) in old_incoming_ids]      \n    elif request_type == 'Delete':\n        external_notifications[t] = [n for n in existing_notifications.get(t, []) if not n['Id'].startswith(f\"{stack_id}-\")]\n    elif request_type == 'Create':\n        external_notifications[t] = [n for n in existing_notifications.get(t, [])]\n  if EVENTBRIDGE_CONFIGURATION in existing_notifications:\n    external_notifications[EVENTBRIDGE_CONFIGURATION] = existing_notifications[EVENTBRIDGE_CONFIGURATION]\n\n  if request_type == 'Delete':\n    return external_notifications\n\n  notifications = {}\n  for t in CONFIGURATION_TYPES:\n    external = external_notifications.get(t, [])\n    incoming = [with_id(n) for n in notification_configuration.get(t, [])]\n    notifications[t] = external + incoming\n\n  if EVENTBRIDGE_CONFIGURATION in notification_configuration:\n    notifications[EVENTBRIDGE_CONFIGURATION] = notification_configuration[EVENTBRIDGE_CONFIGURATION]\n  elif EVENTBRIDGE_CONFIGURATION in external_notifications:\n    notifications[EVENTBRIDGE_CONFIGURATION] = external_notifications[EVENTBRIDGE_CONFIGURATION]\n\n  return notifications\n\ndef submit_response(event: dict, context, response_status: str, error_message: str):\n  response_body = json.dumps(\n    {\n      \"Status\": response_status,\n      \"Reason\": f\"{error_message}See the details in CloudWatch Log Stream: {context.log_stream_name}\",\n      \"PhysicalResourceId\": event.get(\"PhysicalResourceId\") or event[\"LogicalResourceId\"],\n      \"StackId\": event[\"StackId\"],\n      \"RequestId\": event[\"RequestId\"],\n      \"LogicalResourceId\": event[\"LogicalResourceId\"],\n      \"NoEcho\": False,\n    }\n  ).encode(\"utf-8\")\n  headers = {\"content-type\": \"\", \"content-length\": str(len(response_body))}\n  try:\n    req = urllib.request.Request(url=event[\"ResponseURL\"], headers=headers, data=response_body, method=\"PUT\")\n    with urllib.request.urlopen(req) as response:\n      print(response.read().decode(\"utf-8\"))\n    print(\"Status code: \" + response.reason)\n  except Exception as e:\n      print(\"send(..) failed executing request.urlopen(..): \" + str(e))\n\ndef sort_filter_rules(json_obj):\n  if not isinstance(json_obj, dict):\n      return json_obj\n  for key, value in json_obj.items():\n      if isinstance(value, dict):\n          json_obj[key] = sort_filter_rules(value)\n      elif isinstance(value, list):\n          json_obj[key] = [sort_filter_rules(item) for item in value]\n  if \"Filter\" in json_obj and \"Key\" in json_obj[\"Filter\"] and \"FilterRules\" in json_obj[\"Filter\"][\"Key\"]:\n      filter_rules = json_obj[\"Filter\"][\"Key\"][\"FilterRules\"]\n      sorted_filter_rules = sorted(filter_rules, key=lambda x: x[\"Name\"])\n      json_obj[\"Filter\"][\"Key\"][\"FilterRules\"] = sorted_filter_rules\n  return json_obj"
+    },
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "BucketNotificationsHandler050a0587b7544547bf325f094a3db834RoleB6FB88EC",
+      "Arn"
+     ]
+    },
+    "Runtime": "python3.13",
+    "Timeout": 300
+   },
+   "DependsOn": [
+    "BucketNotificationsHandler050a0587b7544547bf325f094a3db834RoleDefaultPolicy2CF63D36",
+    "BucketNotificationsHandler050a0587b7544547bf325f094a3db834RoleB6FB88EC"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/BucketNotificationsHandler050a0587b7544547bf325f094a3db834/Resource"
+   }
+  },
+  "ClassificationEventSource1004202512551DC28A9D": {
+   "Type": "AWS::Lambda::EventSourceMapping",
+   "Properties": {
+    "BatchSize": 1,
+    "EventSourceArn": {
+     "Fn::GetAtt": [
+      "ResultsTable100420251255221D6619",
+      "StreamArn"
+     ]
+    },
+    "FunctionName": {
+     "Ref": "ClassificationProcessor10042025125537240165"
+    },
+    "StartingPosition": "LATEST"
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/ClassificationEventSource100420251255/Resource"
+   }
+  },
+  "SummarizationEventSource100420251255D4622F21": {
+   "Type": "AWS::Lambda::EventSourceMapping",
+   "Properties": {
+    "BatchSize": 1,
+    "EventSourceArn": {
+     "Fn::GetAtt": [
+      "ResultsTable100420251255221D6619",
+      "StreamArn"
+     ]
+    },
+    "FunctionName": {
+     "Ref": "SummarizationProcessor100420251255325158BF"
+    },
+    "StartingPosition": "LATEST"
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/SummarizationEventSource100420251255/Resource"
+   }
+  },
+  "IdpApi10042025125562F6B63B": {
+   "Type": "AWS::ApiGateway::RestApi",
+   "Properties": {
+    "Name": "idp-api-100420251255"
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Resource"
+   }
+  },
+  "IdpApi100420251255Deployment61056133dd724c486f28d61dc1d95e8da8ed97e6": {
+   "Type": "AWS::ApiGateway::Deployment",
+   "Properties": {
+    "Description": "Automatically created by the RestApi construct",
+    "RestApiId": {
+     "Ref": "IdpApi10042025125562F6B63B"
+    }
+   },
+   "DependsOn": [
+    "IdpApi100420251255OPTIONS81D9B5E4",
+    "IdpApi100420251255resultsdocumentIdGET73717D00",
+    "IdpApi100420251255resultsdocumentIdOPTIONS7F2AF617",
+    "IdpApi100420251255resultsdocumentIdDA61F6C3",
+    "IdpApi100420251255resultsOPTIONS624F3300",
+    "IdpApi100420251255results1458A654",
+    "IdpApi100420251255uploadOPTIONS0630F6C9",
+    "IdpApi100420251255uploadPOST4D3727A2",
+    "IdpApi100420251255upload74660D31"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Deployment/Resource",
+    "aws:cdk:do-not-refactor": true
+   }
+  },
+  "IdpApi100420251255DeploymentStageprod9F4D1416": {
+   "Type": "AWS::ApiGateway::Stage",
+   "Properties": {
+    "DeploymentId": {
+     "Ref": "IdpApi100420251255Deployment61056133dd724c486f28d61dc1d95e8da8ed97e6"
+    },
+    "RestApiId": {
+     "Ref": "IdpApi10042025125562F6B63B"
+    },
+    "StageName": "prod"
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/DeploymentStage.prod/Resource"
+   }
+  },
+  "IdpApi100420251255OPTIONS81D9B5E4": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Fn::GetAtt": [
+      "IdpApi10042025125562F6B63B",
+      "RootResourceId"
+     ]
+    },
+    "RestApiId": {
+     "Ref": "IdpApi10042025125562F6B63B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/OPTIONS/Resource"
+   }
+  },
+  "IdpApi100420251255upload74660D31": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "IdpApi10042025125562F6B63B",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "upload",
+    "RestApiId": {
+     "Ref": "IdpApi10042025125562F6B63B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/upload/Resource"
+   }
+  },
+  "IdpApi100420251255uploadOPTIONS0630F6C9": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "IdpApi100420251255upload74660D31"
+    },
+    "RestApiId": {
+     "Ref": "IdpApi10042025125562F6B63B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/upload/OPTIONS/Resource"
+   }
+  },
+  "IdpApi100420251255uploadPOSTApiPermissionIdpApplication100420251255StackIdpApi1004202512550CCA40F5POSTupload3BE62E5A": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "UploadHandler100420251255638F956C",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:aws:execute-api:us-east-1:438431148052:",
+       {
+        "Ref": "IdpApi10042025125562F6B63B"
+       },
+       "/",
+       {
+        "Ref": "IdpApi100420251255DeploymentStageprod9F4D1416"
+       },
+       "/POST/upload"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/upload/POST/ApiPermission.IdpApplication100420251255StackIdpApi1004202512550CCA40F5.POST..upload"
+   }
+  },
+  "IdpApi100420251255uploadPOSTApiPermissionTestIdpApplication100420251255StackIdpApi1004202512550CCA40F5POSTuploadF87FE182": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "UploadHandler100420251255638F956C",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:aws:execute-api:us-east-1:438431148052:",
+       {
+        "Ref": "IdpApi10042025125562F6B63B"
+       },
+       "/test-invoke-stage/POST/upload"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/upload/POST/ApiPermission.Test.IdpApplication100420251255StackIdpApi1004202512550CCA40F5.POST..upload"
+   }
+  },
+  "IdpApi100420251255uploadPOST4D3727A2": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "UploadHandler100420251255638F956C",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "IdpApi100420251255upload74660D31"
+    },
+    "RestApiId": {
+     "Ref": "IdpApi10042025125562F6B63B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/upload/POST/Resource"
+   }
+  },
+  "IdpApi100420251255results1458A654": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "IdpApi10042025125562F6B63B",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "results",
+    "RestApiId": {
+     "Ref": "IdpApi10042025125562F6B63B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/results/Resource"
+   }
+  },
+  "IdpApi100420251255resultsOPTIONS624F3300": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "IdpApi100420251255results1458A654"
+    },
+    "RestApiId": {
+     "Ref": "IdpApi10042025125562F6B63B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/results/OPTIONS/Resource"
+   }
+  },
+  "IdpApi100420251255resultsdocumentIdDA61F6C3": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "IdpApi100420251255results1458A654"
+    },
+    "PathPart": "{documentId}",
+    "RestApiId": {
+     "Ref": "IdpApi10042025125562F6B63B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/results/{documentId}/Resource"
+   }
+  },
+  "IdpApi100420251255resultsdocumentIdOPTIONS7F2AF617": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "IdpApi100420251255resultsdocumentIdDA61F6C3"
+    },
+    "RestApiId": {
+     "Ref": "IdpApi10042025125562F6B63B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/results/{documentId}/OPTIONS/Resource"
+   }
+  },
+  "IdpApi100420251255resultsdocumentIdGETApiPermissionIdpApplication100420251255StackIdpApi1004202512550CCA40F5GETresultsdocumentIdB825F91B": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "ResultsRetriever100420251255DD6C2BFF",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:aws:execute-api:us-east-1:438431148052:",
+       {
+        "Ref": "IdpApi10042025125562F6B63B"
+       },
+       "/",
+       {
+        "Ref": "IdpApi100420251255DeploymentStageprod9F4D1416"
+       },
+       "/GET/results/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/results/{documentId}/GET/ApiPermission.IdpApplication100420251255StackIdpApi1004202512550CCA40F5.GET..results.{documentId}"
+   }
+  },
+  "IdpApi100420251255resultsdocumentIdGETApiPermissionTestIdpApplication100420251255StackIdpApi1004202512550CCA40F5GETresultsdocumentId293B2303": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "ResultsRetriever100420251255DD6C2BFF",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:aws:execute-api:us-east-1:438431148052:",
+       {
+        "Ref": "IdpApi10042025125562F6B63B"
+       },
+       "/test-invoke-stage/GET/results/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/results/{documentId}/GET/ApiPermission.Test.IdpApplication100420251255StackIdpApi1004202512550CCA40F5.GET..results.{documentId}"
+   }
+  },
+  "IdpApi100420251255resultsdocumentIdGET73717D00": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "ResultsRetriever100420251255DD6C2BFF",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "IdpApi100420251255resultsdocumentIdDA61F6C3"
+    },
+    "RestApiId": {
+     "Ref": "IdpApi10042025125562F6B63B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/IdpApi100420251255/Default/results/{documentId}/GET/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/+1X227jNhD9luXjglF3UxRY+M2x3dTYOBZst30wgmAsjmUmFKmSIwdeQf9ekLome8MGadECeRI918Ph8Ax9Hp2//yV69wYe3Fki7s+U3EXlmiC55/Dgbktx0pAZsYvKDewUbktG/nsNGbIRe8s4y8GSJGn0RzyxUcl0r6JT7pdrVnG2k0pJnS6M8KJ4tfxjvp4vr2dTxplFEBPIIZF0alwfrCR8InNkETI2YtezP2/H19Pb5dX0dr4YX87WIUhmjqBio2TiPQQ6subEqhs+2euAvuLu56i8KJJ7pG3JdmEx2EpirGOjbclAKfOAYoF0MMKL2OVswziLl+vw+X3DbnhrtbQyldo1MRrhbwgCbS2sbr6OjjMoyExRIeFyd4cJOTYiW2DFSwZCTIx1q0LhPwGLB81bdlOXqK4Lrz810K5I7T46s1pfcQXZTkBUTvY6RptJ56TR/NdCJ74ltiXbN8tBmW2hSXa/DqCFQtsdgWgVqI/SGp2hptbRKGygh+LMhhbbbjffU/4gJK8wBb0swFcMz8LwEllDF7cdymdH1LQ2hU1wAXkudRo4zqbYhsXeYmx1x0We9nQaGxfIj43Y1XgzC/dwB5Qc1vJTD+ZF4wX8n8OuuIQsKlcmsDQ4V2QoLgIl51bqROagxkliiq5etY13GCdNzsAKGWhIUYQrLrFmxKHs1ML2xCa1khp727b8z87fHN5imPBbEBr7jYnbLL1PoyWC5DDvgZ7qdviOMtTZo+MNGXrQrcPGrEK3PYnzuViINQGhb0LXQAqBOwI1qYvKK5NeWlPk25KpZtndCB/mxYUBQ5u14pDLFAgf4BSVK3Q0zuW2ZLZeDe6mwD0UivxUii3ulUwPtMz94Tl/0GHKfGHwdBOrFz2aRE2t63R8irkyJ1+xbekHZWJl3vUHZ5DL9sIjgdS9uRve/o25MqlMQM3FoBX+z/JQpH63fE2QYihRKxqcbVDyFbrAERfgMPQkr4+iPtyganmWKK91jUBqwtTCoPBmcNAFHYyVnzwxD3/NW+9WFPw39TswkAvk8iOeVvhXIS0KNtqDcvg1e86yAGmFLjfaNVzkCKhwk34U2EYdg4UMqX93dWTyKMqPBuGvxfq3itVc39dyv/bmf65YHbXWDh23bkv/H7h/huZAhxgsdd38bG07FUOaquozNm/Z8J7lk8KRyYa6R35P9LE1RynQ+onAx84h+Ukhdep9lgXlBVVcG4HRnfvp+P5DdP4u+vDmzkl51jzMo1X9/RsbZcl2OxAAAA=="
+   },
+   "Metadata": {
+    "aws:cdk:path": "IdpApplication100420251255Stack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "IdpApi100420251255Endpoint952CACFC": {
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "IdpApi10042025125562F6B63B"
+      },
+      ".execute-api.us-east-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "IdpApi100420251255DeploymentStageprod9F4D1416"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "ApiUrl": {
+   "Description": "API Gateway URL",
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "IdpApi10042025125562F6B63B"
+      },
+      ".execute-api.us-east-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "IdpApi100420251255DeploymentStageprod9F4D1416"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "BucketName": {
+   "Description": "S3 Bucket Name",
+   "Value": {
+    "Ref": "DocumentBucket100420251255DCBDCC70"
+   }
+  },
+  "TableName": {
+   "Description": "DynamoDB Table Name",
+   "Value": {
+    "Ref": "ResultsTable100420251255221D6619"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

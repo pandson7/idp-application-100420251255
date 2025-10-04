@@ -1,0 +1,36 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6": {
+      "displayName": "IdpApplication100420251255Stack/Custom::S3AutoDeleteObjectsCustomResourceProvider Code",
+      "source": {
+        "path": "asset.faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "438431148052-us-east-1-65feff4e": {
+          "bucketName": "cdk-hnb659fds-assets-438431148052-us-east-1",
+          "objectKey": "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::438431148052:role/cdk-hnb659fds-file-publishing-role-438431148052-us-east-1"
+        }
+      }
+    },
+    "d18d2ce7a31cb6cee84fa9c0008d688ec26bbffe9c415b345085aa2bc55fdc6a": {
+      "displayName": "IdpApplication100420251255Stack Template",
+      "source": {
+        "path": "IdpApplication100420251255Stack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "438431148052-us-east-1-58ffcc9f": {
+          "bucketName": "cdk-hnb659fds-assets-438431148052-us-east-1",
+          "objectKey": "d18d2ce7a31cb6cee84fa9c0008d688ec26bbffe9c415b345085aa2bc55fdc6a.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::438431148052:role/cdk-hnb659fds-file-publishing-role-438431148052-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
